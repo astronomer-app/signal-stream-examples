@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@astronomer-app/signals": "^0.0.3"
+    "@astronomer-app/signals": "^0.1.0"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

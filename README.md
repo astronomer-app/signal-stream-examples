@@ -32,6 +32,12 @@ Every example runs in a **dry-run** mode with no broker keys (signals are logged
 
 > ⚠️ These are examples, not production trading systems. Read each example's "Going to production" notes before pointing one at a live account.
 
+## Risk levels and filters
+
+Every signal carries a risk level: `1` (low) or `2` (medium). Low-risk signals are always sent. Medium-risk signals are sent only after you turn them on in your Astronomer Account Settings.
+
+Each example can also narrow what it receives with three optional settings in its `.env`: `SIGNAL_SYMBOLS`, `SIGNAL_OPTION_TYPE` and `SIGNAL_RISK_LEVELS`. A filter only narrows what your account is sent. See the "Filter signals" section of each example's `README`.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout rules and what a new example needs.

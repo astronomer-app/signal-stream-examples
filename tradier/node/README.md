@@ -91,6 +91,22 @@ Edit `.env`:
 - `ORDER_PREVIEW` — preview each order before placing it; defaults to `true`.
 - `TRADIER_BASE_URL` — optional API host override.
 
+## Filter signals
+
+By default the service receives every signal your account is sent. Three
+optional settings in `.env` narrow that:
+
+- `SIGNAL_SYMBOLS` — only these underlyings, comma-separated (`SPY,NVDA`).
+- `SIGNAL_OPTION_TYPE` — `C` for calls only, `P` for puts only.
+- `SIGNAL_RISK_LEVELS` — only these risk levels, comma-separated (`1` = low,
+  `2` = medium).
+
+Every signal carries a risk level (`signal.riskLevel`). Low-risk signals are
+always sent. Medium-risk signals are sent only after you turn them on in your
+Astronomer Account Settings, and a filter cannot widen that:
+`SIGNAL_RISK_LEVELS=2` delivers nothing until the account has opted in. See
+`src/filter.ts`.
+
 ## Run
 
 ```bash

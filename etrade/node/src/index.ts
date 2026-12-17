@@ -5,6 +5,7 @@ import {
   getETradeBaseUrl,
   type ETradeEnvironment,
 } from './etrade.js';
+import { describeSignalFilter, readSignalFilter } from './filter.js';
 import { createStatusServer, type RuntimeStats } from './server.js';
 
 function requireEnv(name: string): string {
@@ -14,6 +15,15 @@ function requireEnv(name: string): string {
     process.exit(1);
   }
   return value;
+}
+
+function loadSignalFilter() {
+  try {
+    return readSignalFilter();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
 }
 
 function readNumber(name: string, fallback: number): number {
@@ -36,6 +46,7 @@ function readEnvironment(): ETradeEnvironment {
 
 const signalKey = requireEnv('ASTRONOMER_SIGNAL_STREAM_KEY');
 const signalBaseUrl = process.env.ASTRONOMER_SIGNAL_STREAM_BASE_URL;
+const signalFilter = loadSignalFilter();
 const port = readNumber('PORT', 8080);
 const quantity = readNumber('ORDER_QUANTITY', 1);
 const limitSlippage = readNumber('ORDER_LIMIT_SLIPPAGE', 0.02);
@@ -121,7 +132,10 @@ const client = new AstronomerSignals({
   baseUrl: signalBaseUrl,
 });
 
+console.log(describeSignalFilter(signalFilter));
+
 const listener = client.signals.listen({
+  ...signalFilter,
   onOpen() {
     stats.connected = true;
     console.log('Signal Stream connected.');
@@ -139,7 +153,7 @@ const listener = client.signals.listen({
     stats.lastSignalAt = new Date().toISOString();
 
     const label = `${signal.symbol} ${signal.strikePrice}${signal.optionType} exp ${signal.expirationDate}`;
-    console.log(`Signal received: ${label}`);
+    console.log(`Signal received: ${label} (risk level ${signal.riskLevel})`);
 
     if (!etrade) {
       console.log(`  [dry run] would buy ${quantity}x ${label}`);
